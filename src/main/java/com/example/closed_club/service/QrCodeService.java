@@ -1,5 +1,7 @@
 package com.example.closed_club.service;
 
+import com.example.closed_club.dto.QrCodeDto;
+import com.example.closed_club.dto.UserDto;
 import com.example.closed_club.entity.QrCode;
 import com.example.closed_club.entity.User;
 import com.example.closed_club.exception.QrCodeNotFoundException;
@@ -22,52 +24,60 @@ public class QrCodeService {
     this.userRepository = userRepository;
   }
 
-  public QrCode createQrCode(Integer userId){
+  public QrCodeDto createQrCode(Integer userId){
     User user = userRepository.findById(userId)
         .orElseThrow(() -> new UserNotFoundException("Пользователь не найден"));
     QrCode qrCode = new QrCode();
     qrCode.setQrCode(UUID.randomUUID());
     qrCode.setUser(user);
-    return qrCodeRepository.save(qrCode);
+    QrCode savedQrCode = qrCodeRepository.save(qrCode);
+    return convertToDto(savedQrCode);
   }
 
-  public QrCode getQrCodeByCode(UUID uuid){
-    return qrCodeRepository
-        .findByQrCode(uuid)
-        .orElseThrow(
-            () -> new QrCodeNotFoundException(
-                "QrCode не найден"
-            ));
+  public QrCodeDto getQrCodeByCode(UUID uuid) {
+    QrCode qrCode = findQrCodeByCode(uuid);
+    return convertToDto(qrCode);
   }
 
-  public QrCode updateQrCode(Integer id){
-    QrCode qrCode = qrCodeRepository
-        .findById(id)
-        .orElseThrow(
-        () -> new QrCodeNotFoundException(
-            "QrCode не найден"
-        ));
-    UUID uuid = UUID.randomUUID();
-    qrCode.setQrCode(uuid);
-    return qrCodeRepository.save(qrCode);
+  public QrCodeDto updateQrCode(Integer id){
+    QrCode qrCode = findQrCodeById(id);
+    qrCode.setQrCode(UUID.randomUUID());
+    QrCode updatedQrCode = qrCodeRepository.save(qrCode);
+    return convertToDto(updatedQrCode);
   }
 
-  public void deleteQrCode(Integer id){
-    QrCode qrCode = qrCodeRepository
-        .findById(id)
-        .orElseThrow(
-            () -> new QrCodeNotFoundException(
-                "QrCode не найден"
-            ));
+  public void deleteQrCode(Integer id) {
+    QrCode qrCode = findQrCodeById(id);
     qrCodeRepository.delete(qrCode);
   }
 
+
   @Transactional
-  public User enterByQrCode(UUID uuid){
-    QrCode qrCode = getQrCodeByCode(uuid);
+  public UserDto enterByQrCode(UUID uuid){
+    QrCode qrCode = findQrCodeByCode(uuid);
     User user = qrCode.getUser();
     qrCode.setQrCode(UUID.randomUUID());
     qrCodeRepository.save(qrCode);
-    return user;
+    return new UserDto(user.getId(), user.getFullName());
+  }
+
+  private QrCodeDto convertToDto(QrCode qrCode) {
+    return new QrCodeDto(
+        qrCode.getId(),
+        qrCode.getQrCode(),
+        qrCode.getUser().getId()
+    );
+  }
+
+  private QrCode findQrCodeById(Integer id) {
+    return qrCodeRepository.findById(id)
+        .orElseThrow(() ->
+            new QrCodeNotFoundException("QrCode не найден"));
+  }
+
+  private QrCode findQrCodeByCode(UUID uuid) {
+    return qrCodeRepository.findByQrCode(uuid)
+        .orElseThrow(() ->
+            new QrCodeNotFoundException("QrCode не найден"));
   }
 }

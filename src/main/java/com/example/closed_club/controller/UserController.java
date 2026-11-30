@@ -1,7 +1,6 @@
 package com.example.closed_club.controller;
 
 import com.example.closed_club.dto.UserDto;
-import com.example.closed_club.entity.User;
 import com.example.closed_club.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
@@ -19,26 +18,26 @@ public class UserController {
   }
 
   @PostMapping
-  public User createUser(@Valid @RequestBody UserDto request){
-    return userService.createUser(request.getFullName());
+  public UserDto createUser(@Valid @RequestBody UserDto request){
+    return userService.createUser(request.fullName());
   }
 
   @GetMapping
-  public List<User> getAllUsers() {
+  public List<UserDto> getAllUsers() {
     return userService.getAllUsers();
   }
 
   @GetMapping("/{id}")
-  public User getUserById(@PathVariable Integer id) {
+  public UserDto getUserById(@PathVariable Integer id) {
     return userService.getUserById(id);
   }
 
   @PutMapping("/{id}")
-  public User updateUser(
+  public UserDto updateUser(
       @PathVariable Integer id,
       @Valid @RequestBody UserDto request
   ) {
-    return userService.updateUser(id, request.getFullName());
+    return userService.updateUser(id, request.fullName());
   }
 
   @DeleteMapping("/{id}")

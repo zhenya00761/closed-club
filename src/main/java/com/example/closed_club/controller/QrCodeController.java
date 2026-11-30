@@ -1,5 +1,7 @@
 package com.example.closed_club.controller;
 
+import com.example.closed_club.dto.QrCodeDto;
+import com.example.closed_club.dto.UserDto;
 import com.example.closed_club.entity.QrCode;
 import com.example.closed_club.entity.User;
 import com.example.closed_club.service.QrCodeService;
@@ -18,17 +20,17 @@ public class QrCodeController {
   }
 
   @PostMapping("/users/{userId}")
-  public QrCode createQrCode(@PathVariable Integer userId) {
+  public QrCodeDto createQrCode(@PathVariable Integer userId) {
     return qrCodeService.createQrCode(userId);
   }
 
   @GetMapping("/{uuid}")
-  public QrCode getQrCodeByUuid(@PathVariable UUID uuid) {
+  public QrCodeDto getQrCodeByUuid(@PathVariable UUID uuid) {
     return qrCodeService.getQrCodeByCode(uuid);
   }
 
   @PutMapping("/{id}")
-  public QrCode updateQrCode(@PathVariable Integer id) {
+  public QrCodeDto updateQrCode(@PathVariable Integer id) {
     return qrCodeService.updateQrCode(id);
   }
 
@@ -38,7 +40,7 @@ public class QrCodeController {
   }
 
   @PostMapping("/enter/{uuid}")
-  public User enterByQrCode(@PathVariable UUID uuid) {
+  public UserDto enterByQrCode(@PathVariable UUID uuid) {
     return qrCodeService.enterByQrCode(uuid);
   }
 }

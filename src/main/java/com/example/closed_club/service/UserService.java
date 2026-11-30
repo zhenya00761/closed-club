@@ -1,5 +1,6 @@
 package com.example.closed_club.service;
 
+import com.example.closed_club.dto.UserDto;
 import com.example.closed_club.entity.User;
 import com.example.closed_club.exception.UserNotFoundException;
 import com.example.closed_club.repository.UserRepository;
@@ -16,33 +17,46 @@ public class UserService {
     this.userRepository = userRepository;
   }
 
-  public User createUser(String fullName){
+  public UserDto createUser(String fullName) {
     User user = new User();
     user.setFullName(fullName);
-
-    return userRepository.save(user);
+    User savedUser = userRepository.save(user);
+    return convertToDto(savedUser);
   }
 
-  public User getUserById(Integer id){
-    return userRepository
-        .findById(id)
+  public UserDto getUserById(Integer id) {
+    return convertToDto(findUserById(id));
+  }
+
+  private User findUserById(Integer id) {
+    return userRepository.findById(id)
         .orElseThrow(() -> new UserNotFoundException(
             "Нет пользователя с таким id: " + id
         ));
   }
 
-  public List<User> getAllUsers(){
-    return userRepository.findAll();
+  public List<UserDto> getAllUsers(){
+    return userRepository.findAll()
+        .stream()
+        .map(this::convertToDto)
+        .toList();
   }
 
-  public User updateUser(Integer id, String fullName){
-    User user = getUserById(id);
+  public UserDto updateUser(Integer id, String fullName) {
+    User user = findUserById(id);
     user.setFullName(fullName);
-    return userRepository.save(user);
+
+    User updatedUser = userRepository.save(user);
+
+    return convertToDto(updatedUser);
   }
 
-  public void deleteUser(Integer id){
-    User user = getUserById(id);
+  public void deleteUser(Integer id) {
+    User user = findUserById(id);
     userRepository.delete(user);
+  }
+
+  private UserDto convertToDto(User user) {
+    return new UserDto(user.getId(), user.getFullName());
   }
 }
