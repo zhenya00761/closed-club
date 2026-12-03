@@ -29,7 +29,7 @@ public class QrCodeController {
     return qrCodeService.getQrCodeByCode(uuid);
   }
 
-  @PutMapping("/{id}")
+  @PostMapping("/{id}")
   public QrCodeDto updateQrCode(@PathVariable Integer id) {
     return qrCodeService.updateQrCode(id);
   }
