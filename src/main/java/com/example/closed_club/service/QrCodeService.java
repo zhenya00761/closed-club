@@ -54,10 +54,10 @@ public class QrCodeService {
 
   @Transactional
   public UserDto enterByQrCode(UUID uuid){
-    QrCode qrCode = findQrCodeByCode(uuid);
+    QrCode qrCode = qrCodeRepository.findByQrCodeForUpdate(uuid)
+        .orElseThrow(() -> new QrCodeNotFoundException("QrCode не найден"));
     User user = qrCode.getUser();
     qrCode.setQrCode(UUID.randomUUID());
-    qrCodeRepository.save(qrCode);
     return new UserDto(user.getId(), user.getFullName());
   }
 
